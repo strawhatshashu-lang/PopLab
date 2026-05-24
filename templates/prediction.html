@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Prediction</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+    background:#020617;
+    color:white;
+    font-family:Arial;
+    padding:40px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+}
+
+input, select, button{
+
+    padding:15px;
+    margin:10px 0;
+    width:100%;
+    border:none;
+    border-radius:10px;
+    font-size:1rem;
+}
+
+button{
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+}
+
+.result{
+    margin-top:30px;
+    padding:20px;
+    background:#111827;
+    border-radius:20px;
+}
+
+canvas{
+    margin-top:30px;
+    background:white;
+    border-radius:20px;
+    padding:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔮 Population Prediction</h1>
+
+<form method="POST">
+
+<select name="country" required>
+
+<option value="">Select Country</option>
+
+{% for c in countries %}
+
+<option value="{{ c }}">
+
+{{ c }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+<input
+type="number"
+name="year"
+placeholder="Enter Future Year"
+min="2024"
+max="2100"
+required>
+
+<button type="submit">
+
+Predict Population
+
+</button>
+
+</form>
+
+{% if prediction %}
+
+<div class="result">
+
+<h2>
+
+Predicted Population of {{ country }}
+
+</h2>
+
+<h1>
+
+{{ prediction }}
+
+</h1>
+
+</div>
+
+<canvas id="predictionChart"></canvas>
+
+{% endif %}
+
+</div>
+
+<script>
+
+{% if prediction %}
+
+const years = {{ years | safe }};
+
+const populations = {{ populations | safe }};
+
+const ctx =
+document.getElementById('predictionChart');
+
+new Chart(ctx, {
+
+type:'line',
+
+data:{
+
+labels:years,
+
+datasets:[{
+
+label:'Population',
+
+data:populations,
+
+borderWidth:4,
+
+tension:0.4
+
+}]
+
+},
+
+options:{
+responsive:true
+}
+
+});
+
+{% endif %}
+
+</script>
+
+</body>
+
+</html>

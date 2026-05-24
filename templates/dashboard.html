@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Dashboard</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📊 Population Dashboard</h1>
+
+    <p>
+        Live Population Growth Analytics
+    </p>
+
+    <canvas id="populationChart"></canvas>
+
+    <br><br>
+
+    <div class="buttons">
+
+        <a href="/">Home</a>
+
+        <a href="/predict">Prediction</a>
+
+    </div>
+
+</div>
+
+<script>
+
+const ctx = document.getElementById('populationChart');
+
+new Chart(ctx, {
+
+    type: 'line',
+
+    data: {
+
+        labels: [2018, 2019, 2020, 2021, 2022],
+
+        datasets: [
+
+        {
+            label: 'India Population',
+
+            data: [
+                1353000000,
+                1366000000,
+                1380000000,
+                1393000000,
+                1406000000
+            ],
+
+            borderWidth: 3,
+
+            tension: 0.4
+        },
+
+        {
+            label: 'USA Population',
+
+            data: [
+                327000000,
+                329000000,
+                331000000,
+                333000000,
+                335000000
+            ],
+
+            borderWidth: 3,
+
+            tension: 0.4
+        }
+
+        ]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        plugins: {
+
+            legend: {
+                labels: {
+                    color: 'white'
+                }
+            }
+
+        },
+
+        scales: {
+
+            x: {
+                ticks: {
+                    color: 'white'
+                }
+            },
+
+            y: {
+                ticks: {
+                    color: 'white'
+                }
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

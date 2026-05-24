@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>PopLab</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}">
+
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins', sans-serif;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    background:#020617;
+    overflow-x:hidden;
+    color:white;
+}
+
+/* =======================
+BACKGROUND BLOBS
+======================= */
+
+.blob{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(100px);
+    opacity:0.5;
+    z-index:-1;
+    animation:float 10s infinite alternate;
+}
+
+.blob1{
+    width:300px;
+    height:300px;
+    background:#2563eb;
+    top:10%;
+    left:-5%;
+}
+
+.blob2{
+    width:300px;
+    height:300px;
+    background:#7c3aed;
+    top:50%;
+    right:-5%;
+}
+
+@keyframes float{
+    from{
+        transform:translateY(0px);
+    }
+    to{
+        transform:translateY(60px);
+    }
+}
+
+/* =======================
+NAVBAR
+======================= */
+
+nav{
+    width:100%;
+    padding:25px 8%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:fixed;
+    top:0;
+    backdrop-filter:blur(20px);
+    background:rgba(255,255,255,0.05);
+    z-index:1000;
+}
+
+.logo{
+    font-size:2rem;
+    font-weight:700;
+}
+
+nav ul{
+    display:flex;
+    gap:30px;
+    list-style:none;
+}
+
+nav a{
+    color:white;
+    text-decoration:none;
+    transition:0.3s;
+}
+
+nav a:hover{
+    color:#38bdf8;
+}
+
+/* =======================
+HERO
+======================= */
+
+.hero{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:100px 10%;
+}
+
+.hero-content{
+    max-width:900px;
+}
+
+.hero h1{
+    font-size:5rem;
+    line-height:1.1;
+    margin-bottom:20px;
+}
+
+.gradient{
+    background:linear-gradient(to right,#38bdf8,#818cf8);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.hero p{
+    color:#cbd5e1;
+    font-size:1.3rem;
+    margin-bottom:40px;
+}
+
+.buttons{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.btn{
+    padding:15px 30px;
+    border-radius:15px;
+    text-decoration:none;
+    color:white;
+    background:#2563eb;
+    transition:0.3s;
+    font-weight:500;
+}
+
+.btn:hover{
+    transform:translateY(-5px);
+    background:#3b82f6;
+    box-shadow:0 10px 30px rgba(37,99,235,0.4);
+}
+
+/* =======================
+CARDS
+======================= */
+
+.section{
+    padding:120px 10%;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:30px;
+}
+
+.card{
+    background:rgba(255,255,255,0.05);
+    padding:40px;
+    border-radius:25px;
+    backdrop-filter:blur(20px);
+    transition:0.4s;
+}
+
+.card:hover{
+    transform:translateY(-10px) scale(1.03);
+    background:rgba(255,255,255,0.08);
+}
+
+.card h2{
+    margin-bottom:20px;
+    color:#38bdf8;
+}
+
+/* =======================
+GRAPH SECTION
+======================= */
+
+.graph-container{
+    background:rgba(255,255,255,0.05);
+    padding:40px;
+    border-radius:25px;
+    backdrop-filter:blur(20px);
+}
+
+/* =======================
+STATS
+======================= */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:30px;
+}
+
+.stat{
+
+    text-align:center;
+
+    background:rgba(255,255,255,0.05);
+
+    padding:40px 20px;
+
+    border-radius:20px;
+
+    overflow:hidden;
+}
+
+.stat h1{
+
+    font-size:4rem;
+
+    color:#38bdf8;
+
+    white-space:nowrap;
+}
+
+/* =======================
+FOOTER
+======================= */
+
+footer{
+    text-align:center;
+    padding:50px;
+    color:#94a3b8;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<nav>
+
+    <div class="logo">🌍 PopLab</div>
+
+    <ul>
+
+    <li><a href="#features">Features</a></li>
+
+    <li><a href="#analytics">Analytics</a></li>
+
+    <li><a href="#stats">Stats</a></li>
+
+    <li><a href="/predict">Prediction</a></li>
+
+    <li><a href="/dashboard">Dashboard</a></li>
+
+    <li><a href="/about">About</a></li>
+
+</ul>
+
+</nav>
+
+<!-- HERO -->
+
+<section class="hero">
+
+<div class="hero-content" data-aos="fade-up">
+
+    <h1>
+
+        Predicting The
+
+        <span class="gradient">
+
+            Future of Humanity
+
+        </span>
+
+    </h1>
+
+    <p>
+
+        AI Powered Population Analytics Platform
+        with interactive forecasting and data visualization.
+
+    </p>
+
+    <div class="buttons">
+
+        <a href="/dashboard" class="btn">
+            Dashboard
+        </a>
+
+        <a href="/predict" class="btn">
+            Prediction
+        </a>
+
+        <a href="/about" class="btn">
+            About
+        </a>
+
+    </div>
+
+</div>
+
+</section>
+
+<!-- FEATURES -->
+
+<section class="section" id="features">
+
+<h1 data-aos="fade-right">
+    🚀 Features
+</h1>
+
+<br><br>
+
+<div class="cards">
+
+    <div class="card" data-aos="zoom-in">
+
+        <h2>📈 Population Forecasting</h2>
+
+        <p>
+            Predict future population growth using AI models.
+        </p>
+
+    </div>
+
+    <div class="card" data-aos="zoom-in">
+
+        <h2>🌎 Global Analytics</h2>
+
+        <p>
+            Compare countries and visualize growth trends.
+        </p>
+
+    </div>
+
+    <div class="card" data-aos="zoom-in">
+
+        <h2>🤖 Machine Learning</h2>
+
+        <p>
+            Smart predictive algorithms trained on population datasets.
+        </p>
+
+    </div>
+
+</div>
+
+</section>
+
+<!-- GRAPH -->
+
+<section class="section" id="analytics">
+
+<h1 data-aos="fade-right">
+    📊 Growth Analytics
+</h1>
+
+<br><br>
+
+<div class="graph-container" data-aos="fade-up">
+
+<canvas id="populationChart"></canvas>
+
+</div>
+
+</section>
+
+<!-- STATS -->
+
+<section class="section" id="stats">
+
+<h1 data-aos="fade-right">
+    🌍 Global Stats
+</h1>
+
+<br><br>
+
+<div class="stats">
+
+    <div class="stat" data-aos="flip-left">
+
+        <h1 class="counter" data-target="8000000000">
+            0
+        </h1>
+
+        <p>World Population</p>
+
+    </div>
+
+    <div class="stat" data-aos="flip-left">
+
+        <h1 class="small-counter" data-target="195">
+            0
+        </h1>
+
+        <p>Countries</p>
+
+    </div>
+
+    <div class="stat" data-aos="flip-left">
+
+        <h1 class="small-counter" data-target="92">
+            0
+        </h1>
+
+        <p>Prediction Accuracy %</p>
+
+    </div>
+
+</div>
+
+</section>
+
+<footer>
+
+    🚀 Built with Flask + AI + Data Science
+
+</footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<script>
+
+AOS.init({
+    duration:1200
+});
+
+/* LIVE POPULATION COUNTER */
+
+const worldPopulation =
+document.querySelector('.counter');
+
+let population = 8100000000;
+
+/*
+Approx increase:
+~2.5 people per second
+(simulated)
+*/
+
+setInterval(() => {
+
+    population += Math.floor(Math.random() * 3);
+
+    worldPopulation.innerText =
+    (population / 1000000000).toFixed(2) + "B";
+
+}, 1000);
+
+
+/* SMALL COUNTERS */
+
+const smallCounters =
+document.querySelectorAll('.small-counter');
+
+smallCounters.forEach(counter => {
+
+    const target =
+    +counter.getAttribute('data-target');
+
+    let count = 0;
+
+    const updateCounter = () => {
+
+        const increment = target / 100;
+
+        if(count < target){
+
+            count += increment;
+
+            counter.innerText =
+            Math.ceil(count);
+
+            setTimeout(updateCounter,20);
+
+        }else{
+
+            counter.innerText = target;
+
+        }
+
+    };
+
+    updateCounter();
+
+});
+
+/* CHART */
+
+const ctx =
+document.getElementById('populationChart');
+
+new Chart(ctx, {
+
+    type:'line',
+
+    data:{
+
+        labels:[
+            '2018',
+            '2019',
+            '2020',
+            '2021',
+            '2022'
+        ],
+
+        datasets:[{
+
+            label:'India',
+
+            data:[
+                1353000000,
+                1366000000,
+                1380000000,
+                1393000000,
+                1406000000
+            ],
+
+            borderWidth:3,
+
+            tension:0.4
+
+        },
+
+        {
+
+            label:'USA',
+
+            data:[
+                327000000,
+                329000000,
+                331000000,
+                333000000,
+                335000000
+            ],
+
+            borderWidth:3,
+
+            tension:0.4
+
+        }]
+
+    },
+
+    options:{
+
+        responsive:true,
+
+        plugins:{
+            legend:{
+                labels:{
+                    color:'white'
+                }
+            }
+        },
+
+        scales:{
+
+            x:{
+                ticks:{
+                    color:'white'
+                }
+            },
+
+            y:{
+                ticks:{
+                    color:'white'
+                }
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+</body>
+
+</html>
