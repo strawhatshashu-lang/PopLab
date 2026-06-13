@@ -511,7 +511,7 @@ This project is created for educational purposes as part of a college assignment
 
 ## ✍️ Author
 
-**Your Name** - Population Prediction System Developer
+**SHASHANK** - Population Prediction System Developer
 
 ---
 
