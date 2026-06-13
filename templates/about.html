@@ -1,239 +1,296 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
 
-    <title>About PopLab</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About — PopLab</title>
+    <meta name="description" content="Learn about PopLab — the AI-powered population analytics platform using differential equations, statistics, and machine learning.">
 
     <link rel="stylesheet"
     href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        body {
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            padding: 48px 40px;
+        }
+
+        .container > h1:first-of-type {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .about-intro {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .about-methods {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 28px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        .cards-grid .card {
+            text-align: left;
+            margin-top: 0;
+        }
+
+        .cards-grid .card h2 {
+            font-size: 1rem;
+        }
+
+        .cards-grid .card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .formula {
+            font-size: 1rem;
+        }
+
+        .growth-formula-section {
+            margin-top: 36px;
+            margin-bottom: 36px;
+        }
+
+        .growth-formula-section h2 {
+            margin-bottom: 16px;
+        }
+
+        .formula-explanation {
+            text-align: left;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.9;
+        }
+
+        .formula-explanation strong {
+            color: var(--text-accent);
+            font-weight: 600;
+        }
+
+        .tech-section {
+            margin-top: 36px;
+            margin-bottom: 36px;
+        }
+
+        .tech-section h2 {
+            margin-bottom: 16px;
+        }
+
+        .tech-list {
+            text-align: left;
+            list-style: none;
+            padding: 0;
+        }
+
+        .tech-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition:
+                border-color var(--transition-theme),
+                color var(--transition-theme);
+        }
+
+        .tech-list li:last-child {
+            border-bottom: none;
+        }
+
+        .tech-check {
+            color: #10b981;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            margin-top: 8px;
+        }
+
+        .nav-links a {
+            display: inline-block;
+            margin: 0 10px;
+            color: var(--text-accent);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            background: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: var(--bg-input);
+            transform: none;
+            box-shadow: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 
 </head>
 
 <body>
 
+<!-- DARK MODE TOGGLE -->
+<button id="theme-toggle-btn" class="theme-toggle" aria-label="Toggle dark mode">
+    <span class="icon-sun">☀️</span>
+    <span class="icon-moon">🌙</span>
+</button>
+
 <div class="container">
 
     <h1>🌍 About PopLab</h1>
 
-    <p>
+    <p class="about-intro">
         PopLab is an AI-powered platform that studies
         population growth trends using mathematics,
         statistics, and machine learning.
     </p>
 
-    <br>
-    <!-- CARD -->
-
-    <p style="margin-top:20px;color:#cbd5e1;">
-
-Population forecasting using
-Differential Equations,
-Statistical Analysis,
-Machine Learning
-and Predictive Modeling.
-
-</p>
-
-<div class="card" data-aos="zoom-in">
-
-<h2>📘 Differential Equations</h2>
-
-<div class="formula">
-
-dy/dx + Py = Q
-
-</div>
-
-<p>
-
-Used to model changing population growth rates
-over time using first-order differential equations.
-
-</p>
-
-</div>
-
-<!-- CARD -->
-
-<div class="card" data-aos="zoom-in">
-
-<h2>📈 Bernoulli Differential Equation</h2>
-
-<div class="formula">
-
-dy/dx + Py = Qyⁿ
-
-</div>
-
-<p>
-
-Helps model nonlinear population behavior
-and changing growth dynamics.
-
-</p>
-
-</div>
-
-<!-- CARD -->
-
-<div class="card" data-aos="zoom-in">
-
-<h2>📊 Higher Order Differential Equations</h2>
-
-<div class="formula">
-
-a(d²y/dx²) + b(dy/dx) + cy = 0
-
-</div>
-
-<p>
-
-Used for advanced trend prediction
-and long-term population analysis.
-
-</p>
-
-</div>
-
-<!-- CARD -->
-
-<div class="card" data-aos="zoom-in">
-
-<h2>🧮 Exponential Population Model</h2>
-
-<div class="formula">
-
-P(t) = P₀eʳᵗ
-
-</div>
-
-<p>
-
-Represents continuous population growth
-using exponential functions.
-
-</p>
-
-</div>
-
-<!-- CARD -->
-
-<div class="card" data-aos="zoom-in">
-
-<h2>📉 Statistical Trend Analysis</h2>
-
-<div class="formula">
-
-μ = Σx / n
-
-</div>
-
-<p>
-
-Used for calculating averages,
-population trends and prediction accuracy.
-
-</p>
-
-</div>
-
-<!-- CARD -->
-
-<div class="card" data-aos="zoom-in">
-
-<h2>🤖 Machine Learning Regression</h2>
-
-<div class="formula">
-
-y = ax² + bx + c
-
-</div>
-
-<p>
-
-Polynomial regression is used
-to generate smoother future predictions.
-
-</p>
-
-</div>
-
-    <h2>📈 Population Growth Formula</h2>
-
-    <br>
-
-    <div class="result">
-
-        P(t) = P₀ × eʳᵗ
+    <p class="about-methods">
+        Powered by Differential Equations, Statistical Analysis,
+        Machine Learning, and Predictive Modeling.
+    </p>
+
+    <!-- METHOD CARDS -->
+    <div class="cards-grid">
+
+        <div class="card" data-aos="zoom-in">
+            <h2>📘 Differential Equations</h2>
+            <div class="formula">dy/dx + Py = Q</div>
+            <p>
+                Used to model changing population growth rates
+                over time using first-order differential equations.
+            </p>
+        </div>
+
+        <div class="card" data-aos="zoom-in" data-aos-delay="50">
+            <h2>📈 Bernoulli Equation</h2>
+            <div class="formula">dy/dx + Py = Qyⁿ</div>
+            <p>
+                Helps model nonlinear population behavior
+                and changing growth dynamics.
+            </p>
+        </div>
+
+        <div class="card" data-aos="zoom-in" data-aos-delay="100">
+            <h2>📊 Higher Order DEs</h2>
+            <div class="formula">a(d²y/dx²) + b(dy/dx) + cy = 0</div>
+            <p>
+                Used for advanced trend prediction
+                and long-term population analysis.
+            </p>
+        </div>
+
+        <div class="card" data-aos="zoom-in" data-aos-delay="150">
+            <h2>🧮 Exponential Model</h2>
+            <div class="formula">P(t) = P₀eʳᵗ</div>
+            <p>
+                Represents continuous population growth
+                using exponential functions.
+            </p>
+        </div>
+
+        <div class="card" data-aos="zoom-in" data-aos-delay="200">
+            <h2>📉 Statistical Analysis</h2>
+            <div class="formula">μ = Σx / n</div>
+            <p>
+                Used for calculating averages,
+                population trends and prediction accuracy.
+            </p>
+        </div>
+
+        <div class="card" data-aos="zoom-in" data-aos-delay="250">
+            <h2>🤖 ML Regression</h2>
+            <div class="formula">y = ax² + bx + c</div>
+            <p>
+                Polynomial regression is used
+                to generate smoother future predictions.
+            </p>
+        </div>
 
     </div>
 
-    <br>
+    <!-- GROWTH FORMULA -->
+    <div class="growth-formula-section">
+        <h2>📈 Population Growth Formula</h2>
 
-    <p>
-
-        Where:
-
-        <br><br>
-
-        P(t) → Future Population
+        <div class="result">
+            P(t) = P₀ × eʳᵗ
+        </div>
 
         <br>
 
-        P₀ → Initial Population
+        <div class="formula-explanation">
+            <strong>P(t)</strong> → Future Population<br>
+            <strong>P₀</strong> → Initial Population<br>
+            <strong>r</strong> → Growth Rate<br>
+            <strong>t</strong> → Time
+        </div>
+    </div>
 
-        <br>
+    <!-- TECHNOLOGIES -->
+    <div class="tech-section">
+        <h2>🧠 Technologies Used</h2>
 
-        r → Growth Rate
+        <ul class="tech-list">
+            <li><span class="tech-check">✔</span> Flask Backend</li>
+            <li><span class="tech-check">✔</span> Machine Learning</li>
+            <li><span class="tech-check">✔</span> Chart.js Interactive Graphs</li>
+            <li><span class="tech-check">✔</span> Population Prediction Models</li>
+            <li><span class="tech-check">✔</span> Data Analytics</li>
+        </ul>
+    </div>
 
-        <br>
-
-        t → Time
-
-    </p>
-
-    <br>
-
-    <h2>🧠 Technologies Used</h2>
-
-    <br>
-
-    <p>
-
-        ✔ Flask Backend
-
-        <br>
-
-        ✔ Machine Learning
-
-        <br>
-
-        ✔ Chart.js Interactive Graphs
-
-        <br>
-
-        ✔ Population Prediction Models
-
-        <br>
-
-        ✔ Data Analytics
-
-    </p>
-
-    <br>
-
-    <div class="buttons">
-
-        <a href="/">Home</a>
-
-        <a href="/dashboard">Dashboard</a>
-
+    <div class="buttons nav-links">
+        <a href="/">🏠 Home</a>
+        <a href="/dashboard">📊 Dashboard</a>
     </div>
 
 </div>
 
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+<script>
+AOS.init({
+    duration: 800,
+    once: true,
+    easing: 'ease-out-cubic'
+});
+</script>
 
 </body>
 

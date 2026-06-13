@@ -1,170 +1,559 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Population Prediction — PopLab</title>
+    <meta name="description" content="Predict future population using AI models — polynomial regression and exponential growth.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<title>Prediction</title>
+    <style>
+        body {
+            padding: 40px 20px;
+        }
 
-<link rel="stylesheet"
-href="{{ url_for('static', filename='css/style.css') }}">
+        .container {
+            max-width: 1000px;
+            text-align: left;
+            padding: 40px;
+        }
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        h1 {
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 2.2rem;
+        }
 
-<style>
+        .page-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 36px;
+        }
 
-body{
-    background:#020617;
-    color:white;
-    font-family:Arial;
-    padding:40px;
-}
+        .form-group {
+            background: var(--bg-input);
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 28px;
+            border: 1px solid var(--border-color);
+            transition:
+                background var(--transition-theme),
+                border-color var(--transition-theme);
+        }
 
-.container{
-    max-width:900px;
-    margin:auto;
-}
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: color var(--transition-theme);
+        }
 
-input, select, button{
+        input, select {
+            padding: 13px 16px;
+            margin: 8px 0 20px 0;
+            width: 100%;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            box-sizing: border-box;
+            transition:
+                border-color 0.3s,
+                background var(--transition-theme),
+                color var(--transition-theme);
+        }
 
-    padding:15px;
-    margin:10px 0;
-    width:100%;
-    border:none;
-    border-radius:10px;
-    font-size:1rem;
-}
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--border-accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
 
-button{
-    background:#2563eb;
-    color:white;
-    cursor:pointer;
-}
+        select option {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
 
-.result{
-    margin-top:30px;
-    padding:20px;
-    background:#111827;
-    border-radius:20px;
-}
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
 
-canvas{
-    margin-top:30px;
-    background:white;
-    border-radius:20px;
-    padding:20px;
-}
+        .button-group button {
+            flex: 1;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
 
-</style>
+        .button-group button[type="reset"] {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            transition:
+                background var(--transition-theme),
+                color var(--transition-theme),
+                border-color var(--transition-theme);
+        }
 
+        .button-group button[type="reset"]:hover {
+            background: var(--bg-input);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .model-selection {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .model-option {
+            flex: 1;
+        }
+
+        .model-option input[type="radio"] {
+            display: none;
+        }
+
+        .model-option label {
+            display: block;
+            padding: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0;
+            font-weight: 500;
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+
+        .model-option label:hover {
+            border-color: var(--border-accent);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .model-option label small {
+            display: block;
+            margin-top: 4px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .model-option input[type="radio"]:checked + label {
+            background: var(--gradient-btn);
+            border-color: transparent;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .model-option input[type="radio"]:checked + label small {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .error-message {
+            background: var(--error-bg);
+            color: var(--error-text);
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--error-border);
+            font-weight: 500;
+            transition:
+                background var(--transition-theme),
+                color var(--transition-theme);
+        }
+
+        .success-message {
+            background: var(--success-bg);
+            color: var(--success-text);
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--success-border);
+            font-weight: 500;
+            transition:
+                background var(--transition-theme),
+                color var(--transition-theme);
+        }
+
+        .results-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition:
+                background var(--transition-theme),
+                border-color var(--transition-theme);
+        }
+
+        .result-card h3 {
+            color: var(--text-accent);
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 700;
+        }
+
+        .result-card .prediction-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #10b981;
+            margin: 12px 0;
+        }
+
+        .result-card .country-info {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        .chart-container {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 28px;
+            box-shadow: var(--shadow-sm);
+            transition:
+                background var(--transition-theme),
+                border-color var(--transition-theme);
+        }
+
+        .chart-container h3 {
+            color: var(--text-accent);
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+
+        .chart-container canvas {
+            margin-top: 12px;
+            max-height: 400px;
+            background: transparent;
+            border: none;
+            padding: 0;
+        }
+
+        .historical-data {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition:
+                background var(--transition-theme),
+                border-color var(--transition-theme);
+        }
+
+        .historical-data h3 {
+            color: var(--text-accent);
+            margin-bottom: 16px;
+            font-size: 1.05rem;
+        }
+
+        .historical-data table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .historical-data th, .historical-data td {
+            padding: 12px 16px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+            transition:
+                border-color var(--transition-theme),
+                color var(--transition-theme);
+        }
+
+        .historical-data th {
+            background: var(--bg-input);
+            font-weight: 700;
+            color: var(--text-accent);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            transition: background var(--transition-theme);
+        }
+
+        .historical-data tr:hover td {
+            background: var(--bg-input);
+        }
+
+        .nav-links {
+            text-align: center;
+            margin-top: 32px;
+        }
+
+        .nav-links a {
+            display: inline-block;
+            margin: 0 12px;
+            color: var(--text-accent);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            background: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-accent);
+            background: var(--bg-input);
+            transform: none;
+            box-shadow: none;
+        }
+
+        @media (max-width: 768px) {
+            .results-container {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .model-selection {
+                flex-direction: column;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container">
+    <!-- DARK MODE TOGGLE -->
+    <button id="theme-toggle-btn" class="theme-toggle" aria-label="Toggle dark mode">
+        <span class="icon-sun">☀️</span>
+        <span class="icon-moon">🌙</span>
+    </button>
 
-<h1>🔮 Population Prediction</h1>
+    <div class="container">
+        <h1>🔮 Population Prediction</h1>
+        <p class="page-subtitle">AI-powered forecasting using regression models</p>
 
-<form method="POST">
+        <!-- Error Message -->
+        {% if error_message %}
+        <div class="error-message">
+            <strong>⚠️ Error:</strong> {{ error_message }}
+        </div>
+        {% endif %}
 
-<select name="country" required>
+        <!-- Prediction Form -->
+        <div class="form-group">
+            <form method="POST">
+                <!-- Country Selection -->
+                <label for="country">📍 Select Country/Territory:</label>
+                <select name="country" id="country" required>
+                    <option value="">-- Choose a country --</option>
+                    {% for c in countries %}
+                    <option value="{{ c }}" {% if country == c %}selected{% endif %}>
+                        {{ c }}
+                    </option>
+                    {% endfor %}
+                </select>
 
-<option value="">Select Country</option>
+                <!-- Model Selection -->
+                <label>🧮 Prediction Model:</label>
+                <div class="model-selection">
+                    <div class="model-option">
+                        <input type="radio" id="model_linear" name="model" value="polynomial" 
+                               {% if model_type == 'polynomial' or not model_type %}checked{% endif %}>
+                        <label for="model_linear">
+                            📈 Linear Regression<br>
+                            <small>(Polynomial degree 2)</small>
+                        </label>
+                    </div>
+                    <div class="model-option">
+                        <input type="radio" id="model_exponential" name="model" value="exponential"
+                               {% if model_type == 'exponential' %}checked{% endif %}>
+                        <label for="model_exponential">
+                            📊 Exponential Growth<br>
+                            <small>(Natural growth model)</small>
+                        </label>
+                    </div>
+                </div>
 
-{% for c in countries %}
+                <!-- Year Input -->
+                <label for="year">📅 Enter Future Year (1970-2100):</label>
+                <input type="number" name="year" id="year" placeholder="e.g., 2050" 
+                       min="1970" max="2100" value="{{ future_year or '' }}" required>
 
-<option value="{{ c }}">
+                <!-- Submit Button -->
+                <div class="button-group">
+                    <button type="submit">🔍 Predict Population</button>
+                    <button type="reset">🔄 Clear Form</button>
+                </div>
+            </form>
+        </div>
 
-{{ c }}
+        <!-- Results Section -->
+        {% if selected_prediction and not error_message %}
+        <div class="success-message">
+            ✅ Prediction completed successfully for <strong>{{ country }}</strong> in year <strong>{{ future_year }}</strong>
+        </div>
 
-</option>
+        <!-- Selected Model Result -->
+        <div class="results-container">
+            <div class="result-card">
+                <h3>🔎 {{ selected_model_name }}</h3>
+                <div class="prediction-value">{{ "{:,.0f}".format(selected_prediction) }}</div>
+                <div class="country-info">
+                    Predicted population for<br>{{ country }} in {{ future_year }}
+                </div>
+            </div>
+        </div>
 
-{% endfor %}
+        <!-- Chart -->
+        {% if years and populations %}
+        <div class="chart-container">
+            <h3>📉 Population Trend Chart</h3>
+            <canvas id="predictionChart"></canvas>
+        </div>
 
-</select>
+        <!-- Historical Data Table -->
+        <div class="historical-data">
+            <h3>📊 Historical Population Data</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Year</th>
+                        <th>Population</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for year, pop in historical_data %}
+                    <tr>
+                        <td>{{ year }}</td>
+                        <td>{{ "{:,.0f}".format(pop) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
 
-<input
-type="number"
-name="year"
-placeholder="Enter Future Year"
-min="2024"
-max="2100"
-required>
+        {% endif %}
 
-<button type="submit">
+        <!-- Navigation Links -->
+        <div class="nav-links">
+            <a href="/">🏠 Home</a>
+            <a href="/dashboard">📊 Dashboard</a>
+            <a href="/about">ℹ️ About</a>
+        </div>
+    </div>
 
-Predict Population
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
-</button>
+    <script>
+        {% if years and populations %}
+        // Prepare chart data
+        const years = {{ years | safe }};
+        const populations = {{ populations | safe }};
+        const futureYear = {{ future_year or 'null' }};
+        const prediction = {{ selected_prediction or 'null' }};
 
-</form>
+        // Theme-aware colors
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const textColor = isDark ? '#cbd5e1' : '#475569';
+        const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
 
-{% if prediction %}
-
-<div class="result">
-
-<h2>
-
-Predicted Population of {{ country }}
-
-</h2>
-
-<h1>
-
-{{ prediction }}
-
-</h1>
-
-</div>
-
-<canvas id="predictionChart"></canvas>
-
-{% endif %}
-
-</div>
-
-<script>
-
-{% if prediction %}
-
-const years = {{ years | safe }};
-
-const populations = {{ populations | safe }};
-
-const ctx =
-document.getElementById('predictionChart');
-
-new Chart(ctx, {
-
-type:'line',
-
-data:{
-
-labels:years,
-
-datasets:[{
-
-label:'Population',
-
-data:populations,
-
-borderWidth:4,
-
-tension:0.4
-
-}]
-
-},
-
-options:{
-responsive:true
-}
-
-});
-
-{% endif %}
-
-</script>
-
+        // Create chart
+        const ctx = document.getElementById('predictionChart');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: years,
+                datasets: [
+                    {
+                        label: 'Historical Population',
+                        data: populations,
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#2563eb',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointHoverRadius: 7
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: textColor,
+                            font: {
+                                family: "'Inter', sans-serif",
+                                weight: '500',
+                                size: 12
+                            },
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        titleColor: '#f1f5f9',
+                        bodyColor: '#cbd5e1',
+                        cornerRadius: 10,
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) {
+                                return (context.parsed.y / 1000000).toFixed(0) + 'M';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        ticks: {
+                            color: textColor,
+                            callback: function(value) {
+                                return Math.floor(value / 1000000) + 'M';
+                            }
+                        },
+                        grid: { color: gridColor }
+                    },
+                    x: {
+                        ticks: { color: textColor },
+                        grid: { color: gridColor }
+                    }
+                }
+            }
+        });
+        {% endif %}
+    </script>
 </body>
 
 </html>

@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
 
-    <title>Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — PopLab</title>
+    <meta name="description" content="Live population growth analytics dashboard with interactive charts.">
 
     <link rel="stylesheet"
     href="{{ url_for('static', filename='css/style.css') }}">
@@ -13,6 +16,12 @@
 </head>
 
 <body>
+
+<!-- DARK MODE TOGGLE -->
+<button id="theme-toggle-btn" class="theme-toggle" aria-label="Toggle dark mode">
+    <span class="icon-sun">☀️</span>
+    <span class="icon-moon">🌙</span>
+</button>
 
 <div class="container">
 
@@ -36,7 +45,13 @@
 
 </div>
 
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
 <script>
+
+const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+const textColor = isDark ? '#cbd5e1' : '#475569';
+const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
 
 const ctx = document.getElementById('populationChart');
 
@@ -61,9 +76,16 @@ new Chart(ctx, {
                 1406000000
             ],
 
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.08)',
             borderWidth: 3,
-
-            tension: 0.4
+            tension: 0.4,
+            fill: true,
+            pointRadius: 5,
+            pointBackgroundColor: '#2563eb',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 2,
+            pointHoverRadius: 7
         },
 
         {
@@ -77,9 +99,16 @@ new Chart(ctx, {
                 335000000
             ],
 
+            borderColor: '#8b5cf6',
+            backgroundColor: 'rgba(139, 92, 246, 0.08)',
             borderWidth: 3,
-
-            tension: 0.4
+            tension: 0.4,
+            fill: true,
+            pointRadius: 5,
+            pointBackgroundColor: '#8b5cf6',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 2,
+            pointHoverRadius: 7
         }
 
         ]
@@ -90,11 +119,36 @@ new Chart(ctx, {
 
         responsive: true,
 
+        interaction: {
+            intersect: false,
+            mode: 'index'
+        },
+
         plugins: {
 
             legend: {
                 labels: {
-                    color: 'white'
+                    color: textColor,
+                    font: {
+                        family: "'Inter', sans-serif",
+                        weight: '500'
+                    },
+                    usePointStyle: true,
+                    pointStyle: 'circle'
+                }
+            },
+
+            tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                titleColor: '#f1f5f9',
+                bodyColor: '#cbd5e1',
+                cornerRadius: 10,
+                padding: 12,
+                callbacks: {
+                    label: function(context) {
+                        return context.dataset.label + ': ' +
+                            (context.parsed.y / 1000000).toFixed(0) + 'M';
+                    }
                 }
             }
 
@@ -103,15 +157,18 @@ new Chart(ctx, {
         scales: {
 
             x: {
-                ticks: {
-                    color: 'white'
-                }
+                ticks: { color: textColor },
+                grid: { color: gridColor }
             },
 
             y: {
                 ticks: {
-                    color: 'white'
-                }
+                    color: textColor,
+                    callback: function(value) {
+                        return (value / 1000000) + 'M';
+                    }
+                },
+                grid: { color: gridColor }
             }
 
         }
@@ -121,8 +178,6 @@ new Chart(ctx, {
 });
 
 </script>
-
-<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
 </body>
 
